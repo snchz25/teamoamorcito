@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gato y Perro 💕</title>
+
+<style>
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(#7dd3fc, #bbf7d0);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+  }
+
+  .hud {
+    font-size: 18px;
+    margin-bottom: 8px;
+  }
+
+  canvas {
+    border: 4px solid #fff;
+    border-radius: 12px;
+    background-color: #fca5a5;
+    background-image:
+      radial-gradient(circle at 10px 10px, white 20%, transparent 21%),
+      radial-gradient(circle at 30px 30px, white 20%, transparent 21%);
+    background-size: 40px 40px;
+  }
+
+  .mensaje {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    justify-content: center;
+    align-items: center;
+  }
+
+  .mensaje-contenido {
+    background: #fff0f6;
+    border-radius: 20px;
+    padding: 25px;
+    text-align: center;
+    box-shadow: 0 0 20px pink;
+    max-width: 320px;
+  }
+
+  .mensaje-contenido h2 {
+    color: #e11d48;
+    margin-bottom: 10px;
+  }
+
+  .mensaje-contenido p {
+    font-size: 22px;
+  }
+
+  .mensaje-contenido button {
+    margin-top: 15px;
+    padding: 10px 20px;
+    font-size: 16px;
+    background: #f43f5e;
+    color: white;
+    border: none;
+    border-radius: 12px;
+  }
+</style>
+</head>
+<body>
+
+<div class="hud">
+  ⏱️ Tiempo: <span id="score">0</span>s | 🏆 Récord: <span id="record">0</span>s
+</div>
+
+<canvas id="game" width="500" height="350"></canvas>
+
+<div class="mensaje" id="mensaje">
+  <div class="mensaje-contenido">
+    <p>🤍💘🐶🐱💘🤍</p>
+    <h2>¿QUIERES SER MI<br> SAN VALENTIN<br> AMORCITOOOO? 💕</h2>
+    <p>🤍🐾💞🐾🤍</p>
+    <button onclick="reiniciar()">🔄 Volver a empezar</button>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+const gato = { x: 50, y: 50, size: 32, speed: 5 };
+const perro = { x: 400, y: 250, size: 36, speed: 2 };
+
+const keys = {};
+let jugando = true;
+let startTime = Date.now();
+
+let record = localStorage.getItem("recordSanValentin") || 0;
+document.getElementById("record").textContent = record;
+
+document.addEventListener("keydown", e => keys[e.key] = true);
+document.addEventListener("keyup", e => keys[e.key] = false);
+
+function moverGato() {
+  if (keys["ArrowUp"] && gato.y > 0) gato.y -= gato.speed;
+  if (keys["ArrowDown"] && gato.y < canvas.height - gato.size) gato.y += gato.speed;
+  if (keys["ArrowLeft"] && gato.x > 0) gato.x -= gato.speed;
+  if (keys["ArrowRight"] && gato.x < canvas.width - gato.size) gato.x += gato.speed;
+}
+
+function moverPerro() {
+  if (perro.x < gato.x) perro.x += perro.speed;
+  if (perro.x > gato.x) perro.x -= perro.speed;
+  if (perro.y < gato.y) perro.y += perro.speed;
+  if (perro.y > gato.y) perro.y -= perro.speed;
+}
+
+function colision(a, b) {
+  return (
+    a.x < b.x + b.size &&
+    a.x + a.size > b.x &&
+    a.y < b.y + b.size &&
+    a.y + a.size > b.y
+  );
+}
+
+function dibujar() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.font = "32px Arial";
+  ctx.fillText("🐱", gato.x, gato.y + gato.size);
+  ctx.font = "36px Arial";
+  ctx.fillText("🐶", perro.x, perro.y + perro.size);
+}
+
+function loop() {
+  if (!jugando) return;
+
+  moverGato();
+  moverPerro();
+  dibujar();
+
+  const tiempo = Math.floor((Date.now() - startTime) / 1000);
+  document.getElementById("score").textContent = tiempo;
+
+  if (colision(gato, perro)) {
+    jugando = false;
+    if (tiempo > record) {
+      record = tiempo;
+      localStorage.setItem("recordSanValentin", record);
+      document.getElementById("record").textContent = record;
+    }
+    document.getElementById("mensaje").style.display = "flex";
+    return;
+  }
+
+  requestAnimationFrame(loop);
+}
+
+loop();
+
+function reiniciar() {
+  gato.x = 50;
+  gato.y = 50;
+  perro.x = 400;
+  perro.y = 250;
+  startTime = Date.now();
+  jugando = true;
+  document.getElementById("mensaje").style.display = "none";
+  loop();
+}
+</script>
+
+</body>
+</html>
